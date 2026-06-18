@@ -1,1 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AriOS — Your Personal AI Operating System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --primary: #FF6FAE;
+    --secondary: #FFB6D5;
+    --bg: #FFF6FA;
+    --card: rgba(255,255,255,0.55);
+    --accent: #FF4D94;
+    --text: #1E1E1E;
+    --muted: #888;
+    --border: rgba(255,111,174,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: -1;
+    background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(255,182,213,0.35) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(255,111,174,0.2) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 60% 30%, rgba(255,230,240,0.4) 0%, transparent 55%),
+                #FFF6FA;
+  }
+  .glass {
+    background: var(--card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: 0 8px 32px rgba(255,111,174,0.08), 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .glass-strong {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid rgba(255,255,255,0.85);
+    box-shadow: 0 20px 60px rgba(255,111,174,0.12), 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .sidebar { width: 240px; min-width: 240px; height: 100vh; position: fixed; left: 0; top: 0; z-index: 100; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 12px 10px 20px; }
+  .logo-icon { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(255,111,174,0.4); }
+  .logo-text { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; background: linear-gradient(135deg, var(--accent), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .logo-sub { font-size: 10px; color: var(--muted); font-weight: 400; margin-top: -2px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; cursor: pointer; transition: all 0.2s ease; color: #666; font-size: 14px; font-weight: 500; position: relative; }
+  .nav-item:hover { background: rgba(255,111,174,0.08); color: var(--primary); }
+  .nav-item.active { background: linear-gradient(135deg, rgba(255,111,174,0.15), rgba(255,182,213,0.1)); color: var(--primary); font-weight: 600; }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 20px; background: linear-gradient(180deg, var(--primary), var(--accent)); border-radius: 0 4px 4px 0; }
+  .nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+  .main { margin-left: 240px; min-height: 100vh; padding: 28px 32px; }
+  .section { display: none; animation: fadeSlideUp 0.35s ease; }
+  .section.active { display: block; }
+  @keyframes fadeSlideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .page-title { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; margin-bottom: 6px; }
+  .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+  .stat-card { border-radius: 20px; padding: 22px; cursor: default; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 16px 48px rgba(255,111,174,0.15); }
+  .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .stat-num { font-size: 28px; font-weight: 700; font-family: 'Fraunces', serif; }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .card { border-radius: 20px; padding: 20px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; border: none; outline: none; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: 0 4px 16px rgba(255,111,174,0.35); }
+  .btn-primary:hover { box-shadow: 0 6px 24px rgba(255,111,174,0.5); transform: translateY(-1px); }
+  .btn-ghost { background: rgba(255,111,174,0.08); color: var(--primary); }
+  .btn-ghost:hover { background: rgba(255,111,174,0.15); }
+  .btn-danger { background: rgba(255,80,80,0.08); color: #E53E3E; }
+  .btn-danger:hover { background: rgba(255,80,80,0.16); }
+  .input { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: rgba(255,255,255,0.6); font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text); outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+  .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,111,174,0.12); }
+  .textarea { resize: vertical; min-height: 80px; }
+  .tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .tag-high { background: rgba(255,80,80,0.1); color: #E53E3E; }
+  .tag-medium { background: rgba(255,165,0,0.1); color: #C05621; }
+  .tag-low { background: rgba(72,187,120,0.12); color: #276749; }
+  /* Chat */
+  #chat-messages { height: calc(100vh - 260px); overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+  #chat-messages::-webkit-scrollbar { width: 4px; }
+  #chat-messages::-webkit-scrollbar-thumb { background: rgba(255,111,174,0.25); border-radius: 4px; }
+  .msg { max-width: 72%; display: flex; flex-direction: column; gap: 4px; animation: fadeSlideUp 0.25s ease; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.ai { align-self: flex-start; align-items: flex-start; }
+  .msg-bubble { padding: 12px 16px; border-radius: 18px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+  .msg.user .msg-bubble { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.ai .msg-bubble { background: rgba(255,255,255,0.8); border: 1px solid rgba(255,111,174,0.12); border-bottom-left-radius: 4px; color: var(--text); box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+  .msg-time { font-size: 11px; color: var(--muted); padding: 0 4px; }
+  .typing-dot { width: 7px; height: 7px; background: var(--primary); border-radius: 50%; animation: typingBounce 1.2s ease-in-out infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingBounce { 0%,60%,100%{transform:translateY(0);} 30%{transform:translateY(-6px);} }
+  /* Calendar */
+  .cal-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; cursor: pointer; font-size: 13px; transition: all 0.15s ease; position: relative; }
+  .cal-day:hover { background: rgba(255,111,174,0.1); }
+  .cal-day.today { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(255,111,174,0.35); }
+  .cal-day.has-event::after { content: ''; width: 5px; height: 5px; background: var(--primary); border-radius: 50%; position: absolute; bottom: 4px; }
+  .cal-day.today.has-event::after { background: #fff; }
+  .cal-day.other-month { color: #ccc; }
+  /* Toast */
+  #toast-container { position: fixed; bottom: 28px; right: 28px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+  .toast { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 14px; font-size: 13px; font-weight: 500; min-width: 220px; animation: toastIn 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+  .toast-success { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,240,248,0.95)); border: 1px solid rgba(255,111,174,0.2); color: var(--text); }
+  .toast-error { background: rgba(255,255,255,0.95); border: 1px solid rgba(255,80,80,0.2); color: #E53E3E; }
+  @keyframes toastIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes toastOut { from { opacity:1; transform:translateX(0); } to { opacity:0; transform:translateX(20px); } }
+  /* Search results */
+  .result-item { padding: 12px 14px; border-radius: 12px; cursor: pointer; transition: background 0.15s; }
+  .result-item:hover { background: rgba(255,111,174,0.07); }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,111,174,0.2); border-radius: 4px; }
+  /* Mobile */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-260px); transition: transform 0.3s ease; }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; padding: 20px 16px; }
+    .mobile-header { display: flex !important; }
+    #overlay { display: block; }
+  }
+  .mobile-header { display: none; align-items: center; gap: 12px; margin-bottom: 20px; }
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 99; }
+  .grid-cols-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 16px; }
+  .activity-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,111,174,0.07); }
+  .activity-item:last-child { border-bottom: none; }
+  /* Modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(30,10,20,0.25); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from{opacity:0;}to{opacity:1;} }
+  .modal { width: 100%; max-width: 440px; border-radius: 24px; padding: 28px; }
+  .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 18px; font-family: 'Fraunces', serif; }
+  .chat-input-area { border-top: 1px solid rgba(255,111,174,0.1); padding: 16px 20px; display: flex; gap: 10px; align-items: flex-end; }
+  #chat-textarea { flex: 1; resize: none; min-height: 44px; max-height: 140px; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--border); background: rgba(255,255,255,0.7); font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text); outline: none; line-height: 1.5; }
+  #chat-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,111,174,0.1); }
+  .send-btn { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, var(--primary), var(--accent)); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 4px 14px rgba(255,111,174,0.4); transition: all 0.2s ease; flex-shrink: 0; }
+  .send-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(255,111,174,0.5); }
+  .copy-btn { background: none; border: none; cursor: pointer; color: var(--muted); padding: 2px 6px; border-radius: 6px; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s; }
+  .copy-btn:hover { color: var(--primary); background: rgba(255,111,174,0.08); }
+  select.input { appearance: none; -webkit-appearance: none; cursor: pointer; }
+  .note-card, .mem-card, .task-item { border-radius: 16px; padding: 16px; border: 1px solid rgba(255,111,174,0.1); background: rgba(255,255,255,0.6); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .note-card:hover, .mem-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,111,174,0.1); }
+  .task-item { display: flex; align-items: center; gap: 12px; }
+  .check-btn { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--secondary); background: transparent; cursor: pointer; flex-shrink: 0; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
+  .check-btn.done { background: linear-gradient(135deg, var(--primary), var(--accent)); border-color: transparent; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+</style>
+</head>
+<body>
 
+<!-- Overlay for mobile -->
+<div id="overlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar glass-strong" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">AriOS</div>
+      <div class="logo-sub">Personal AI OS</div>
+    </div>
+  </div>
+
+  <nav id="nav" style="display:flex;flex-direction:column;gap:4px;">
+    <div class="nav-item active" data-section="dashboard" onclick="navigate('dashboard')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-section="chat" onclick="navigate('chat')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      AI Chat
+    </div>
+    <div class="nav-item" data-section="memory" onclick="navigate('memory')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2"/><path d="M12 6v6l4 2"/></svg>
+      Memory
+    </div>
+    <div class="nav-item" data-section="notes" onclick="navigate('notes')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Notes
+    </div>
+    <div class="nav-item" data-section="tasks" onclick="navigate('tasks')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Tasks
+    </div>
+    <div class="nav-item" data-section="calendar" onclick="navigate('calendar')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Calendar
+    </div>
+    <div class="nav-item" data-section="search" onclick="navigate('search')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Search
+    </div>
+    <div class="nav-item" data-section="settings" onclick="navigate('settings')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </div>
+  </nav>
+
+  <div style="margin-top:auto;padding:12px 10px;">
+    <div class="glass" style="border-radius:14px;padding:12px;text-align:center;">
+      <div style="font-size:11px;color:var(--muted);line-height:1.6;">
+        <span style="color:var(--primary);font-weight:600;">AriOS</span> v1.0<br/>
+        Built for Arideep ✨
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+  <!-- Mobile header -->
+  <div class="mobile-header">
+    <button onclick="openSidebar()" style="background:none;border:none;cursor:pointer;padding:6px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span style="font-family:'Fraunces',serif;font-size:18px;font-weight:600;background:linear-gradient(135deg,var(--accent),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">AriOS</span>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="section active" id="section-dashboard">
+    <div class="page-title">Good morning ✦</div>
+    <div class="page-sub" id="dash-date">Today is loading...</div>
+
+    <div class="grid-cols-auto" style="margin-bottom:24px;">
+      <div class="stat-card glass" onclick="navigate('memory')">
+        <div class="stat-icon" style="background:linear-gradient(135deg,rgba(255,111,174,0.15),rgba(255,182,213,0.1));">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF6FAE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div class="stat-num" id="dash-mem-count">0</div>
+        <div class="stat-label">Memories stored</div>
+      </div>
+      <div class="stat-card glass" onclick="navigate('notes')">
+        <div class="stat-icon" style="background:linear-gradient(135deg,rgba(160,130,255,0.15),rgba(200,170,255,0.1));">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A082FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="stat-num" id="dash-notes-count">0</div>
+        <div class="stat-label">Notes created</div>
+      </div>
+      <div class="stat-card glass" onclick="navigate('tasks')">
+        <div class="stat-icon" style="background:linear-gradient(135deg,rgba(72,187,120,0.15),rgba(120,220,160,0.1));">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#48BB78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div class="stat-num" id="dash-tasks-count">0</div>
+        <div class="stat-label">Tasks pending</div>
+      </div>
+      <div class="stat-card glass" onclick="navigate('calendar')">
+        <div class="stat-icon" style="background:linear-gradient(135deg,rgba(255,165,0,0.15),rgba(255,200,100,0.1));">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E69500" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="stat-num" id="dash-events-count">0</div>
+        <div class="stat-label">Upcoming events</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="card glass" style="grid-column:span 1;">
+        <div style="font-weight:700;font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Recent Activity
+        </div>
+        <div id="dash-activity" style="display:flex;flex-direction:column;"></div>
+      </div>
+      <div class="card glass" style="grid-column:span 1;">
+        <div style="font-weight:700;font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Quick Actions
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="navigate('chat')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Chat with AI
+          </button>
+          <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="navigate('notes');setTimeout(()=>showModal('note-modal'),100)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Note
+          </button>
+          <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="navigate('tasks');setTimeout(()=>showModal('task-modal'),100)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Task
+          </button>
+          <button class="btn btn-ghost" style="width:100%;justify-content:center;" onclick="navigate('memory');setTimeout(()=>showModal('mem-modal'),100)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Save Memory
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AI CHAT ===== -->
+  <div class="section" id="section-chat">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <div class="page-title">AI Chat</div>
+        <div class="page-sub" style="margin-bottom:0;">Powered by Arideep's AI</div>
+      </div>
+      <button class="btn btn-ghost" onclick="clearChat()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        Clear
+      </button>
+    </div>
+    <div class="glass" style="border-radius:24px;display:flex;flex-direction:column;height:calc(100vh - 180px);">
+      <div id="chat-messages">
+        <div class="msg ai">
+          <div class="msg-bubble">
+            ✨ Hello! I'm your personal AI assistant. Ask me anything — I'm here to help you think, create, and explore. How can I assist you today?
+          </div>
+          <div class="msg-time">Just now</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <textarea id="chat-textarea" class="input" placeholder="Message AI… (Enter to send, Shift+Enter for newline)" rows="1"></textarea>
+        <button class="send-btn" onclick="sendChat()" id="send-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MEMORY ===== -->
+  <div class="section" id="section-memory">
+    <div class="section-header">
+      <div>
+        <div class="page-title">Memory</div>
+        <div class="page-sub" style="margin-bottom:0;">Things worth remembering</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('mem-modal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Memory
+      </button>
+    </div>
+    <input type="text" class="input" id="mem-search" placeholder="Search memories…" oninput="renderMemories()" style="margin-bottom:20px;"/>
+    <div id="mem-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;"></div>
+  </div>
+
+  <!-- ===== NOTES ===== -->
+  <div class="section" id="section-notes">
+    <div class="section-header">
+      <div>
+        <div class="page-title">Notes</div>
+        <div class="page-sub" style="margin-bottom:0;">Your thoughts, organized</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('note-modal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Note
+      </button>
+    </div>
+    <input type="text" class="input" id="note-search" placeholder="Search notes…" oninput="renderNotes()" style="margin-bottom:20px;"/>
+    <div id="note-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;"></div>
+  </div>
+
+  <!-- ===== TASKS ===== -->
+  <div class="section" id="section-tasks">
+    <div class="section-header">
+      <div>
+        <div class="page-title">Tasks</div>
+        <div class="page-sub" style="margin-bottom:0;">Stay on top of what matters</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('task-modal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Task
+      </button>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+      <button class="btn btn-ghost task-filter active" data-filter="all" onclick="setTaskFilter('all',this)">All</button>
+      <button class="btn btn-ghost task-filter" data-filter="pending" onclick="setTaskFilter('pending',this)">Pending</button>
+      <button class="btn btn-ghost task-filter" data-filter="done" onclick="setTaskFilter('done',this)">Completed</button>
+      <button class="btn btn-ghost task-filter" data-filter="high" onclick="setTaskFilter('high',this)">🔴 High</button>
+      <button class="btn btn-ghost task-filter" data-filter="medium" onclick="setTaskFilter('medium',this)">🟡 Medium</button>
+      <button class="btn btn-ghost task-filter" data-filter="low" onclick="setTaskFilter('low',this)">🟢 Low</button>
+    </div>
+    <div id="task-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+
+  <!-- ===== CALENDAR ===== -->
+  <div class="section" id="section-calendar">
+    <div class="section-header">
+      <div>
+        <div class="page-title">Calendar</div>
+        <div class="page-sub" style="margin-bottom:0;">Plan your time</div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('event-modal')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Event
+      </button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;">
+      <div class="card glass">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <button class="btn btn-ghost" onclick="prevMonth()" style="padding:7px 12px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div id="cal-title" style="font-weight:700;font-size:16px;font-family:'Fraunces',serif;"></div>
+          <button class="btn btn-ghost" onclick="nextMonth()" style="padding:7px 12px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;">
+          <div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;">Su</div>
+          <div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;">Mo</div>
+          <div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;">Tu</div>
+          <div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;">We</div>
+          <div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;">Th</div>
+          <div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;">Fr</div>
+          <div style="text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;">Sa</div>
+        </div>
+        <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;"></div>
+      </div>
+      <div class="card glass">
+        <div style="font-weight:700;font-size:15px;margin-bottom:16px;" id="event-panel-title">Events</div>
+        <div id="event-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SEARCH ===== -->
+  <div class="section" id="section-search">
+    <div class="page-title">Search</div>
+    <div class="page-sub">Search across notes, tasks, and memories</div>
+    <div style="position:relative;margin-bottom:24px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="input" id="global-search" placeholder="Type to search everything…" oninput="globalSearch()" style="padding-left:40px;font-size:15px;"/>
+    </div>
+    <div id="search-results"></div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div class="section" id="section-settings">
+    <div class="page-title">Settings</div>
+    <div class="page-sub">Customize your AriOS experience</div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;max-width:560px;">
+      <div class="card glass">
+        <div style="font-weight:700;font-size:15px;margin-bottom:16px;">Data Management</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-ghost" style="justify-content:flex-start;" onclick="exportData()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export all data as JSON
+          </button>
+          <label class="btn btn-ghost" style="justify-content:flex-start;cursor:pointer;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import data from JSON
+            <input type="file" accept=".json" onchange="importData(event)" style="display:none;"/>
+          </label>
+          <button class="btn btn-danger" style="justify-content:flex-start;" onclick="clearAllData()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Clear all data
+          </button>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div style="font-weight:700;font-size:15px;margin-bottom:16px;">Preferences</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;">
+          <div>
+            <div style="font-size:14px;font-weight:500;">Animations</div>
+            <div style="font-size:12px;color:var(--muted);">Enable smooth transitions and effects</div>
+          </div>
+          <button id="anim-toggle" onclick="toggleAnimations()" style="width:46px;height:26px;border-radius:13px;background:linear-gradient(135deg,var(--primary),var(--accent));border:none;cursor:pointer;position:relative;transition:background 0.2s;">
+            <span style="position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform 0.2s;" id="anim-knob"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div style="font-weight:700;font-size:15px;margin-bottom:12px;">About AriOS</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7;">
+          AriOS is your Personal AI Operating System — a private, offline-first workspace for thoughts, tasks, and conversations. All data is stored locally in your browser.<br/><br/>
+          Built with ♥ for Arideep Kanshabanik.
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Memory Modal -->
+<div id="mem-modal" class="modal-backdrop" style="display:none;" onclick="closeModalOnBackdrop(event,'mem-modal')">
+  <div class="modal glass-strong">
+    <h3 id="mem-modal-title">Save a Memory</h3>
+    <input type="hidden" id="mem-edit-id"/>
+    <textarea class="input textarea" id="mem-text" placeholder="What do you want to remember?"></textarea>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="hideModal('mem-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMemory()">Save Memory</button>
+    </div>
+  </div>
+</div>
+
+<!-- Note Modal -->
+<div id="note-modal" class="modal-backdrop" style="display:none;" onclick="closeModalOnBackdrop(event,'note-modal')">
+  <div class="modal glass-strong">
+    <h3 id="note-modal-title">New Note</h3>
+    <input type="hidden" id="note-edit-id"/>
+    <input type="text" class="input" id="note-title-input" placeholder="Note title" style="margin-bottom:10px;"/>
+    <textarea class="input textarea" id="note-body" placeholder="Write your note…" style="min-height:120px;"></textarea>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="hideModal('note-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- Task Modal -->
+<div id="task-modal" class="modal-backdrop" style="display:none;" onclick="closeModalOnBackdrop(event,'task-modal')">
+  <div class="modal glass-strong">
+    <h3>Add Task</h3>
+    <input type="text" class="input" id="task-text" placeholder="What needs to be done?" style="margin-bottom:10px;"/>
+    <select class="input" id="task-priority">
+      <option value="medium">🟡 Medium Priority</option>
+      <option value="high">🔴 High Priority</option>
+      <option value="low">🟢 Low Priority</option>
+    </select>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="hideModal('task-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div id="event-modal" class="modal-backdrop" style="display:none;" onclick="closeModalOnBackdrop(event,'event-modal')">
+  <div class="modal glass-strong">
+    <h3>Add Event</h3>
+    <input type="text" class="input" id="event-title" placeholder="Event title" style="margin-bottom:10px;"/>
+    <input type="date" class="input" id="event-date" style="margin-bottom:10px;"/>
+    <textarea class="input" id="event-note" placeholder="Notes (optional)" style="min-height:70px;"></textarea>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="hideModal('event-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+// ====== STATE ======
+let animationsEnabled = true;
+let taskFilter = 'all';
+let calYear, calMonth, selectedDate;
+
+const API_URL = "https://little-base-afdd.arideepkanshabanik.workers.dev";
+
+// ====== STORAGE HELPERS ======
+const get = (k, d=[]) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+// ====== NAVIGATION ======
+function navigate(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  const navEl = document.querySelector(`[data-section="${id}"]`);
+  if (navEl) navEl.classList.add('active');
+  if (id === 'dashboard') updateDashboard();
+  if (id === 'memory') renderMemories();
+  if (id === 'notes') renderNotes();
+  if (id === 'tasks') renderTasks();
+  if (id === 'calendar') renderCalendar();
+  closeSidebar();
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').style.display = 'block';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').style.display = 'none';
+}
+
+// ====== MODALS ======
+function showModal(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+function hideModal(id) {
+  document.getElementById(id).style.display = 'none';
+  // Reset fields
+  const inputs = document.querySelectorAll(`#${id} input[type=text], #${id} textarea, #${id} input[type=hidden]`);
+  inputs.forEach(i => i.value = '');
+  const selects = document.querySelectorAll(`#${id} select`);
+  selects.forEach(s => s.selectedIndex = 0);
+  const titleEl = document.getElementById(id.replace('-modal','') + '-modal-title');
+  if (id === 'mem-modal' && titleEl) titleEl.textContent = 'Save a Memory';
+  if (id === 'note-modal' && titleEl) titleEl.textContent = 'New Note';
+}
+function closeModalOnBackdrop(e, id) {
+  if (e.target === e.currentTarget) hideModal(id);
+}
+
+// ====== TOAST ======
+function toast(msg, type='success') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${type === 'success' ? '<polyline points="20 6 9 17 4 12"/>' : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'}</svg> ${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => { el.style.animation = 'toastOut 0.3s ease forwards'; setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+// ====== DASHBOARD ======
+function updateDashboard() {
+  const today = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('dash-date').textContent = today.toLocaleDateString('en-US', opts);
+  const mems = get('arios-memories');
+  const notes = get('arios-notes');
+  const tasks = get('arios-tasks').filter(t => !t.done);
+  const events = get('arios-events').filter(e => new Date(e.date) >= new Date(today.toDateString()));
+  document.getElementById('dash-mem-count').textContent = mems.length;
+  document.getElementById('dash-notes-count').textContent = notes.length;
+  document.getElementById('dash-tasks-count').textContent = tasks.length;
+  document.getElementById('dash-events-count').textContent = events.length;
+
+  const actEl = document.getElementById('dash-activity');
+  const allActivity = [
+    ...mems.map(m => ({ type: 'Memory', text: m.text.slice(0,50), time: m.createdAt, color: '#FF6FAE' })),
+    ...notes.map(n => ({ type: 'Note', text: n.title, time: n.createdAt, color: '#A082FF' })),
+    ...get('arios-tasks').filter(t => t.done).map(t => ({ type: 'Task done', text: t.text.slice(0,50), time: t.createdAt, color: '#48BB78' })),
+  ].sort((a,b) => b.time - a.time).slice(0,6);
+
+  actEl.innerHTML = allActivity.length ? allActivity.map(a => `
+    <div class="activity-item">
+      <div style="width:8px;height:8px;border-radius:50%;background:${a.color};flex-shrink:0;"></div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;font-weight:600;color:${a.color}">${a.type}</div>
+        <div style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.text || '—'}</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);flex-shrink:0;">${timeAgo(a.time)}</div>
+    </div>`).join('') : '<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px 0;">No activity yet</div>';
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return 'just now';
+  if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+  if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+  return Math.floor(diff/86400000) + 'd ago';
+}
+
+// ====== MEMORY ======
+function saveMemory() {
+  const text = document.getElementById('mem-text').value.trim();
+  if (!text) { toast('Please enter something to remember.', 'error'); return; }
+  const editId = document.getElementById('mem-edit-id').value;
+  const mems = get('arios-memories');
+  if (editId) {
+    const idx = mems.findIndex(m => m.id === editId);
+    if (idx > -1) { mems[idx].text = text; mems[idx].updatedAt = Date.now(); }
+    toast('Memory updated ✦');
+  } else {
+    mems.unshift({ id: uid(), text, createdAt: Date.now() });
+    toast('Memory saved ✦');
+  }
+  set('arios-memories', mems);
+  hideModal('mem-modal');
+  renderMemories();
+}
+
+function editMemory(id) {
+  const mem = get('arios-memories').find(m => m.id === id);
+  if (!mem) return;
+  document.getElementById('mem-modal-title').textContent = 'Edit Memory';
+  document.getElementById('mem-edit-id').value = id;
+  document.getElementById('mem-text').value = mem.text;
+  showModal('mem-modal');
+}
+
+function deleteMemory(id) {
+  const mems = get('arios-memories').filter(m => m.id !== id);
+  set('arios-memories', mems);
+  toast('Memory deleted');
+  renderMemories();
+}
+
+function renderMemories() {
+  const q = (document.getElementById('mem-search')?.value || '').toLowerCase();
+  const mems = get('arios-memories').filter(m => !q || m.text.toLowerCase().includes(q));
+  const el = document.getElementById('mem-list');
+  if (!el) return;
+  el.innerHTML = mems.length ? mems.map(m => `
+    <div class="mem-card">
+      <div style="font-size:14px;line-height:1.6;margin-bottom:12px;color:var(--text);">${escHtml(m.text)}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:11px;color:var(--muted);">${new Date(m.createdAt).toLocaleDateString()}</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost" style="padding:5px 9px;" onclick="editMemory('${m.id}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn btn-danger" style="padding:5px 9px;" onclick="deleteMemory('${m.id}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`).join('')
+  : '<div style="text-align:center;padding:40px;color:var(--muted);grid-column:1/-1;"><div style="font-size:32px;margin-bottom:12px;">🧠</div><div>No memories yet. Add your first one!</div></div>';
+}
+
+// ====== NOTES ======
+function saveNote() {
+  const title = document.getElementById('note-title-input').value.trim();
+  const body = document.getElementById('note-body').value.trim();
+  if (!title && !body) { toast('Please add a title or content.', 'error'); return; }
+  const editId = document.getElementById('note-edit-id').value;
+  const notes = get('arios-notes');
+  if (editId) {
+    const idx = notes.findIndex(n => n.id === editId);
+    if (idx > -1) { notes[idx].title = title; notes[idx].body = body; notes[idx].updatedAt = Date.now(); }
+    toast('Note updated ✦');
+  } else {
+    notes.unshift({ id: uid(), title: title || 'Untitled', body, createdAt: Date.now() });
+    toast('Note saved ✦');
+  }
+  set('arios-notes', notes);
+  hideModal('note-modal');
+  renderNotes();
+}
+
+function editNote(id) {
+  const note = get('arios-notes').find(n => n.id === id);
+  if (!note) return;
+  document.getElementById('note-modal-title').textContent = 'Edit Note';
+  document.getElementById('note-edit-id').value = id;
+  document.getElementById('note-title-input').value = note.title;
+  document.getElementById('note-body').value = note.body;
+  showModal('note-modal');
+}
+
+function deleteNote(id) {
+  set('arios-notes', get('arios-notes').filter(n => n.id !== id));
+  toast('Note deleted');
+  renderNotes();
+}
+
+function renderNotes() {
+  const q = (document.getElementById('note-search')?.value || '').toLowerCase();
+  const notes = get('arios-notes').filter(n => !q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+  const el = document.getElementById('note-list');
+  if (!el) return;
+  const colors = ['rgba(255,111,174,0.06)','rgba(160,130,255,0.06)','rgba(72,187,120,0.06)','rgba(255,165,0,0.06)'];
+  el.innerHTML = notes.length ? notes.map((n,i) => `
+    <div class="note-card" style="background:${colors[i%4]};">
+      <div style="font-weight:700;font-size:15px;margin-bottom:8px;">${escHtml(n.title)}</div>
+      <div style="font-size:13px;color:#555;line-height:1.6;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;">${escHtml(n.body) || '<em style="color:var(--muted)">No content</em>'}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:11px;color:var(--muted);">${new Date(n.createdAt).toLocaleDateString()}</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost" style="padding:5px 9px;" onclick="editNote('${n.id}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn btn-danger" style="padding:5px 9px;" onclick="deleteNote('${n.id}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`).join('')
+  : '<div style="text-align:center;padding:40px;color:var(--muted);grid-column:1/-1;"><div style="font-size:32px;margin-bottom:12px;">📝</div><div>No notes yet. Create your first one!</div></div>';
+}
+
+// ====== TASKS ======
+function saveTask() {
+  const text = document.getElementById('task-text').value.trim();
+  if (!text) { toast('Please enter a task.', 'error'); return; }
+  const priority = document.getElementById('task-priority').value;
+  const tasks = get('arios-tasks');
+  tasks.unshift({ id: uid(), text, priority, done: false, createdAt: Date.now() });
+  set('arios-tasks', tasks);
+  toast('Task added ✦');
+  hideModal('task-modal');
+  renderTasks();
+}
+
+function toggleTask(id) {
+  const tasks = get('arios-tasks');
+  const t = tasks.find(t => t.id === id);
+  if (t) t.done = !t.done;
+  set('arios-tasks', tasks);
+  if (t?.done) toast('Task completed 🎉');
+  renderTasks();
+}
+
+function deleteTask(id) {
+  set('arios-tasks', get('arios-tasks').filter(t => t.id !== id));
+  toast('Task deleted');
+  renderTasks();
+}
+
+function setTaskFilter(f, el) {
+  taskFilter = f;
+  document.querySelectorAll('.task-filter').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderTasks();
+}
+
+function renderTasks() {
+  let tasks = get('arios-tasks');
+  if (taskFilter === 'pending') tasks = tasks.filter(t => !t.done);
+  else if (taskFilter === 'done') tasks = tasks.filter(t => t.done);
+  else if (['high','medium','low'].includes(taskFilter)) tasks = tasks.filter(t => t.priority === taskFilter && !t.done);
+  const el = document.getElementById('task-list');
+  if (!el) return;
+  el.innerHTML = tasks.length ? tasks.map(t => `
+    <div class="task-item glass">
+      <button class="check-btn ${t.done?'done':''}" onclick="toggleTask('${t.id}')">
+        ${t.done ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ''}
+      </button>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:14px;${t.done?'text-decoration:line-through;color:var(--muted);':'font-weight:500;'}">${escHtml(t.text)}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${new Date(t.createdAt).toLocaleDateString()}</div>
+      </div>
+      <span class="tag tag-${t.priority}">${t.priority}</span>
+      <button class="btn btn-danger" style="padding:5px 9px;" onclick="deleteTask('${t.id}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>`).join('')
+  : '<div style="text-align:center;padding:40px;color:var(--muted);"><div style="font-size:32px;margin-bottom:12px;">✅</div><div>No tasks here. Add your first!</div></div>';
+}
+
+// ====== CALENDAR ======
+function initCalendar() {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  selectedDate = now.toISOString().split('T')[0];
+}
+
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-title').textContent = `${months[calMonth]} ${calYear}`;
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+  const events = get('arios-events');
+  const eventDates = new Set(events.map(e => e.date));
+  const grid = document.getElementById('cal-grid');
+  if (!grid) return;
+  let html = '';
+  for (let i = 0; i < firstDay; i++) {
+    const prevDays = new Date(calYear, calMonth, 0).getDate();
+    html += `<div class="cal-day other-month">${prevDays - firstDay + i + 1}</div>`;
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear();
+    const hasEv = eventDates.has(dateStr);
+    html += `<div class="cal-day ${isToday?'today':''} ${hasEv?'has-event':''}" onclick="selectDate('${dateStr}')">${d}</div>`;
+  }
+  grid.innerHTML = html;
+  renderEventPanel(selectedDate);
+}
+
+function selectDate(dateStr) {
+  selectedDate = dateStr;
+  renderCalendar();
+}
+
+function renderEventPanel(dateStr) {
+  const events = get('arios-events').filter(e => e.date === dateStr);
+  const d = new Date(dateStr + 'T00:00:00');
+  document.getElementById('event-panel-title').textContent = d.toLocaleDateString('en-US', { month:'long', day:'numeric' });
+  const el = document.getElementById('event-list');
+  if (!el) return;
+  el.innerHTML = events.length ? events.map(e => `
+    <div class="mem-card">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-weight:600;font-size:14px;">${escHtml(e.title)}</div>
+          ${e.note ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;">${escHtml(e.note)}</div>` : ''}
+        </div>
+        <button class="btn btn-danger" style="padding:5px 9px;flex-shrink:0;" onclick="deleteEvent('${e.id}')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+    </div>`).join('')
+  : '<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px 0;">No events on this day</div>';
+}
+
+function prevMonth() {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+function nextMonth() {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+}
+
+function saveEvent() {
+  const title = document.getElementById('event-title').value.trim();
+  const date = document.getElementById('event-date').value;
+  const note = document.getElementById('event-note').value.trim();
+  if (!title || !date) { toast('Please fill in title and date.', 'error'); return; }
+  const events = get('arios-events');
+  events.push({ id: uid(), title, date, note, createdAt: Date.now() });
+  set('arios-events', events);
+  toast('Event saved ✦');
+  hideModal('event-modal');
+  selectedDate = date;
+  renderCalendar();
+}
+
+function deleteEvent(id) {
+  set('arios-events', get('arios-events').filter(e => e.id !== id));
+  toast('Event deleted');
+  renderCalendar();
+}
+
+// ====== SEARCH ======
+function globalSearch() {
+  const q = document.getElementById('global-search').value.toLowerCase().trim();
+  const el = document.getElementById('search-results');
+  if (!q) { el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);">Start typing to search…</div>'; return; }
+  const notes = get('arios-notes').filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+  const tasks = get('arios-tasks').filter(t => t.text.toLowerCase().includes(q));
+  const mems = get('arios-memories').filter(m => m.text.toLowerCase().includes(q));
+  let html = '';
+  if (!notes.length && !tasks.length && !mems.length) {
+    html = '<div style="text-align:center;padding:40px;color:var(--muted);">No results found for "<strong>' + escHtml(q) + '</strong>"</div>';
+  }
+  if (notes.length) {
+    html += `<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Notes (${notes.length})</div>`;
+    html += `<div class="card glass" style="margin-bottom:18px;">` + notes.map(n => `
+      <div class="result-item" onclick="navigate('notes')">
+        <div style="font-weight:600;font-size:14px;">${escHtml(n.title)}</div>
+        <div style="font-size:12px;color:var(--muted);">${escHtml(n.body.slice(0,80))}…</div>
+      </div>`).join('') + '</div>';
+  }
+  if (tasks.length) {
+    html += `<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Tasks (${tasks.length})</div>`;
+    html += `<div class="card glass" style="margin-bottom:18px;">` + tasks.map(t => `
+      <div class="result-item" onclick="navigate('tasks')">
+        <div style="font-size:14px;${t.done?'text-decoration:line-through;color:var(--muted);':'font-weight:500;'}">${escHtml(t.text)}</div>
+        <span class="tag tag-${t.priority}" style="margin-top:4px;">${t.priority}</span>
+      </div>`).join('') + '</div>';
+  }
+  if (mems.length) {
+    html += `<div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Memories (${mems.length})</div>`;
+    html += `<div class="card glass" style="margin-bottom:18px;">` + mems.map(m => `
+      <div class="result-item" onclick="navigate('memory')">
+        <div style="font-size:14px;">${escHtml(m.text.slice(0,100))}…</div>
+      </div>`).join('') + '</div>';
+  }
+  el.innerHTML = html;
+}
+
+// ====== SETTINGS ======
+function exportData() {
+  const data = {
+    memories: get('arios-memories'),
+    notes: get('arios-notes'),
+    tasks: get('arios-tasks'),
+    events: get('arios-events'),
+    chat: get('arios-chat'),
+    exportedAt: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `arios-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  toast('Data exported ✦');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.memories) set('arios-memories', data.memories);
+      if (data.notes) set('arios-notes', data.notes);
+      if (data.tasks) set('arios-tasks', data.tasks);
+      if (data.events) set('arios-events', data.events);
+      if (data.chat) set('arios-chat', data.chat);
+      toast('Data imported successfully ✦');
+      updateDashboard();
+    } catch { toast('Invalid JSON file.', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (!confirm('Are you sure you want to delete ALL data? This cannot be undone.')) return;
+  ['arios-memories','arios-notes','arios-tasks','arios-events','arios-chat'].forEach(k => localStorage.removeItem(k));
+  toast('All data cleared');
+  updateDashboard();
+}
+
+let animsOn = true;
+function toggleAnimations() {
+  animsOn = !animsOn;
+  const knob = document.getElementById('anim-knob');
+  const btn = document.getElementById('anim-toggle');
+  if (animsOn) {
+    knob.style.transform = 'translateX(0)';
+    btn.style.background = 'linear-gradient(135deg,var(--primary),var(--accent))';
+    document.querySelectorAll('.section').forEach(s => s.style.animation = '');
+  } else {
+    knob.style.transform = 'translateX(-20px)';
+    btn.style.background = '#ddd';
+    document.querySelectorAll('.section').forEach(s => s.style.animation = 'none');
+  }
+}
+
+// ====== AI CHAT ======
+let chatHistory = [];
+
+function loadChat() {
+  chatHistory = get('arios-chat', []);
+  const msgsEl = document.getElementById('chat-messages');
+  if (!msgsEl) return;
+  // Clear default welcome if history exists
+  if (chatHistory.length) {
+    msgsEl.innerHTML = '';
+    chatHistory.forEach(m => appendMessage(m.role, m.content, false));
+  }
+}
+
+function appendMessage(role, content, save=true) {
+  const msgsEl = document.getElementById('chat-messages');
+  if (!msgsEl) return;
+  const time = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+  const id = 'msg-' + uid();
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const copyBtn = role === 'ai' ? `<button class="copy-btn" onclick="copyText('${id}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button>` : '';
+  div.innerHTML = `<div class="msg-bubble" id="${id}">${renderMarkdown(content)}</div><div class="msg-time">${time}${copyBtn}</div>`;
+  msgsEl.appendChild(div);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+  if (save) {
+    chatHistory.push({ role, content });
+    set('arios-chat', chatHistory.slice(-100)); // keep last 100
+  }
+}
+
+function showTyping() {
+  const msgsEl = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = 'typing-indicator';
+  div.innerHTML = `<div class="msg-bubble" style="display:flex;align-items:center;gap:6px;padding:14px 16px;"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgsEl.appendChild(div);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+async function sendChat() {
+  const ta = document.getElementById('chat-textarea');
+  const msg = ta.value.trim();
+  if (!msg) return;
+  ta.value = '';
+  ta.style.height = 'auto';
+  appendMessage('user', msg);
+  showTyping();
+  document.getElementById('send-btn').disabled = true;
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg })
+    });
+    const data = await response.json();
+    hideTyping();
+    appendMessage('ai', data.reply || 'No response received.');
+  } catch (err) {
+    hideTyping();
+    appendMessage('ai', '⚠️ Could not reach AI. Please check your connection and try again.');
+  }
+  document.getElementById('send-btn').disabled = false;
+}
+
+function clearChat() {
+  chatHistory = [];
+  set('arios-chat', []);
+  const msgsEl = document.getElementById('chat-messages');
+  msgsEl.innerHTML = `<div class="msg ai"><div class="msg-bubble">✨ Chat cleared! How can I help you?</div></div>`;
+  toast('Chat cleared');
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.innerText).then(() => toast('Copied to clipboard ✦'));
+}
+
+// Markdown renderer (simple)
+function renderMarkdown(text) {
+  return escHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code style="background:rgba(255,111,174,0.1);padding:1px 5px;border-radius:4px;font-size:12px;">$1</code>')
+    .replace(/^### (.+)$/gm, '<div style="font-weight:700;font-size:15px;margin:8px 0 4px;">$1</div>')
+    .replace(/^## (.+)$/gm, '<div style="font-weight:700;font-size:16px;margin:10px 0 4px;">$1</div>')
+    .replace(/^# (.+)$/gm, '<div style="font-weight:800;font-size:18px;margin:10px 0 4px;">$1</div>')
+    .replace(/^- (.+)$/gm, '<div style="padding-left:14px;">• $1</div>')
+    .replace(/\n/g, '<br/>');
+}
+
+// ====== UTILS ======
+function uid() { return Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// Chat textarea auto-resize + enter to send
+document.addEventListener('DOMContentLoaded', () => {
+  const ta = document.getElementById('chat-textarea');
+  if (ta) {
+    ta.addEventListener('input', () => {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 140) + 'px';
+    });
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+    });
+  }
+  // Set today's date default in event modal
+  const eventDate = document.getElementById('event-date');
+  if (eventDate) eventDate.value = new Date().toISOString().split('T')[0];
+  initCalendar();
+  updateDashboard();
+  loadChat();
+});
+</script>
+</body>
+</html>
